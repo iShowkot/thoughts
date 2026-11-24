@@ -4,6 +4,7 @@
   var SECTIONS = [
     { id: "hi", label: "Hi" },
     { id: "education", label: "Education" },
+    { id: "thought", label: "Thought process" },
     { id: "designs", label: "Designs" },
     { id: "poetry", label: "Poetry" },
     { id: "artworks", label: "Artworks" },
@@ -134,6 +135,7 @@
         sectionEls[s.id].innerHTML = '<div class="in">' + (md === null ? "<p>This page isn't written yet.</p>" : MD.render(md)) + "</div>";
       });
       renderEnd(m);
+      setupMark();
       var j = page.querySelector(".juggle");
       if (juggleWatch) { juggleWatch.disconnect(); juggleWatch = null; }
       if (j && willPlay() && !("IntersectionObserver" in window)) startJuggle(j);
@@ -148,6 +150,32 @@
         juggleWatch.observe(j);
       }
     });
+  }
+
+  /* ---------- the small hand-drawn mark above "Thought process": eyes blink, then a brain draws itself ---------- */
+
+  var MARK = '<div class="mark" aria-hidden="true"><svg viewBox="0 0 56 44" width="56" height="44">' +
+    '<g class="eyes"><g class="eye"><path d="M4.6 22.4c4.8-8.2 15.4-8.6 20.6-.4-5.2 8.4-15.6 8.2-20.6.4Z"/><circle cx="14.9" cy="22.2" r="3.1"/></g>' +
+    '<g class="eye"><path d="M30.8 22.2c5.2-8.4 15.6-8 20.4.5-5 8-15.6 8.2-20.4-.5Z"/><circle cx="41" cy="22.4" r="3.1"/></g></g>' +
+    '<g class="brain"><path pathLength="1" d="M27.6 8.2c-2.8-3.6-9.4-3-11.2 1.2-4.2-.4-7.4 3.2-6 7.2-3.4 2-4.2 6.4-1.2 9.2-1.2 4.2 2 8 6.2 7.6 2 3.6 8 3.6 10.2-.2 2.2 4 8.2 3.8 10.2.2 4.2.4 7.4-3.4 6.2-7.6 3-2.8 2.2-7.2-1.2-9.2 1.4-4-1.8-7.6-6-7.2-1.8-4.2-8.4-4.8-11.2-1.2Z"/>' +
+    '<path pathLength="1" d="M27.8 9.4c-1.4 4.6 1.2 7.2-.2 11.4 1.4 4.4-1 7.4.4 13"/>' +
+    '<path pathLength="1" d="M18.2 16.8c3-.4 5.4 1.6 5 4.6M37.6 16.8c-3-.4-5.4 1.6-5 4.6M17.4 27c3.2-1 5.8.4 6.2 3.4M38.4 27c-3.2-1-5.8.4-6.2 3.4"/></g>' +
+    '</svg></div>';
+
+  var markWatch = null;
+  function setupMark() {
+    if (markWatch) { markWatch.disconnect(); markWatch = null; }
+    var host = page.querySelector("#thought .in");
+    if (!host) return;
+    host.insertAdjacentHTML("afterbegin", MARK);
+    var mk = host.querySelector(".mark");
+    if (reduceMotion || !("IntersectionObserver" in window)) { mk.classList.add("done"); return; }
+    markWatch = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      markWatch.disconnect(); markWatch = null;
+      (function go() { if (morphing) return setTimeout(go, 250); if (mk.isConnected) mk.classList.add("play"); })();
+    }, { threshold: 1 });
+    markWatch.observe(mk);
   }
 
   function goTo(section, instant) {
